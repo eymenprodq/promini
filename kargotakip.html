@@ -30,7 +30,6 @@
         .kargo-header p { color: var(--metin-acik); }
         .kargo-header span { color: var(--ana-renk); font-weight: bold; }
 
-        /* Kargo Timeline Tasarımı */
         .timeline { position: relative; padding-left: 30px; margin-top: 20px; }
         .adim { position: relative; padding-bottom: 30px; opacity: 0.4; transition: opacity 0.5s; }
         .adim.aktif { opacity: 1; }
@@ -67,10 +66,8 @@
         .adim p { font-size: 0.9rem; color: var(--metin-acik); }
         .adim .saat { font-size: 0.8rem; color: #999; margin-top: 5px; display: block; font-weight: bold; }
 
-        /* Sipariş Bulunamadı Ekranı */
         .kargo-bos { text-align: center; padding: 20px; display: none; }
         .kargo-bos a { display: inline-block; margin-top: 15px; color: var(--ana-renk); text-decoration: none; font-weight: bold; }
-        .kargo-bos a:hover { text-decoration: underline; }
 
         footer { text-align: center; padding: 20px; color: var(--metin-acik); font-size: 0.9rem; }
     </style>
@@ -81,18 +78,16 @@
         <div class="logo">
             <img src="https://raw.githubusercontent.com/eymenprodq/promini/refs/heads/main/ProMini%20Logo.png" alt="ProMini Logo">
         </div>
-        <a href="index.html" class="geri-btn">← Ana Sayfaya Dön</a>
+        <a href="/" class="geri-btn">← Ana Sayfaya Dön</a>
     </header>
 
     <div class="container">
-        <!-- Kargo Takip İçeriği -->
         <div class="kargo-kart" id="kargo-icerik">
             <div class="kargo-header">
                 <h1>📦 Kargo Takibi</h1>
                 <p>Sipariş No: <span id="gosterilecek-siparis-no">Yükleniyor...</span></p>
             </div>
 
-            <!-- 30 Saniyede Tamamlanacak Adımlar -->
             <div class="timeline">
                 <div class="adim" id="adim1">
                     <h4>Sipariş Onaylandı</h4>
@@ -117,11 +112,10 @@
             </div>
         </div>
 
-        <!-- Sipariş Bulunamazsa Gösterilecek Ekran -->
         <div class="kargo-kart kargo-bos" id="kargo-yok">
             <h2 style="color: #dc3545; margin-bottom: 10px;">Sipariş Bulunamadı</h2>
             <p style="color: var(--metin-acik);">Sistemde kayıtlı bir siparişiniz yok. Lütfen önce bir sipariş oluşturun.</p>
-            <a href="index.html">Sipariş Oluşturmak İçin Tıkla</a>
+            <a href="/">Sipariş Oluşturmak İçin Tıkla</a>
         </div>
     </div>
 
@@ -130,60 +124,59 @@
     </footer>
 
     <script>
-        // Hafızadan sipariş bilgilerini çek
-        const siparisZamani = localStorage.getItem('prominiSiparisZamani');
-        const siparisNo = localStorage.getItem('prominiSiparisNo');
+        // --- URL'DEN PARAMETRE OKUMA (?id=rasgele) ---
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlId = urlParams.get('id');
+
+        let siparisNo = localStorage.getItem('prominiSiparisNo');
+        let siparisZamani = localStorage.getItem('prominiSiparisZamani');
+
+        // Eğer URL'de ?id=... varsa onu kullan, yoksa hafızadakini kullan
+        if (urlId) {
+            siparisNo = urlId;
+            // Eğer URL'den gelindiyse ve hafızada zaman yoksa şu anki zamanı başlangıç kabul et
+            if (!siparisZamani) {
+                siparisZamani = Date.now();
+            }
+        }
 
         if (!siparisZamani || !siparisNo) {
-            // Eğer hafızada sipariş yoksa boş ekranı göster
+            // Ne URL'de id var ne de hafızada sipariş var -> Boş ekran
             document.getElementById('kargo-icerik').style.display = 'none';
             document.getElementById('kargo-yok').style.display = 'block';
         } else {
             document.getElementById('gosterilecek-siparis-no').innerText = siparisNo;
             
-            // Zamanı hesapla
-            const simdikiZaman = Date.now();
-            const gecenSaniye = Math.floor((simdikiZaman - parseInt(siparisZamani)) / 1000);
-
-            // 30 Saniyelik Kargo Zaman Çizelgesi
-            // 0-5 sn: Sipariş Onaylandı
-            // 5-15 sn: Kargoda
-            // 15-25 sn: Dağıtımda
-            // 25-30 sn: Teslim Edildi
-
             function zamanGuncelle() {
-                let suAn = Date.now();
-                let gecen = Math.floor((suAn - parseInt(siparisZamani)) / 1000);
+                let gecen = Math.floor((Date.now() - parseInt(siparisZamani)) / 1000);
 
-                // Eğer 30 saniye geçtiyse hepsini doldur ve durdur
                 if (gecen >= 30) {
                     tamamla();
                     return;
                 }
 
-                // 1. Adım: Her zaman aktif (0. saniyeden itibaren)
+                // 1. Adım
                 document.getElementById('adim1').classList.add('aktif');
                 document.getElementById('saat1').innerText = "Alındı";
 
-                // 2. Adım: 5. saniyeden sonra
+                // 2. Adım
                 if (gecen >= 5) {
                     document.getElementById('adim2').classList.add('aktif');
                     document.getElementById('saat2').innerText = "Kargoda";
                 }
 
-                // 3. Adım: 15. saniyeden sonra
+                // 3. Adım
                 if (gecen >= 15) {
                     document.getElementById('adim3').classList.add('aktif');
                     document.getElementById('saat3').innerText = "Dağıtımda";
                 }
 
-                // 4. Adım: 25. saniyeden sonra
+                // 4. Adım
                 if (gecen >= 25) {
                     document.getElementById('adim4').classList.add('aktif');
                     document.getElementById('saat4').innerText = "Teslim Ediliyor";
                 }
 
-                // Canlı canlı animasyon devam etsin
                 setTimeout(zamanGuncelle, 1000);
             }
 
@@ -193,22 +186,13 @@
                 document.getElementById('adim3').classList.add('aktif');
                 document.getElementById('adim4').classList.add('aktif');
                 
-                // Süreç bittiğinde saatleri doldur
                 document.getElementById('saat1').innerText = "Tamamlandı";
                 document.getElementById('saat2').innerText = "Tamamlandı";
                 document.getElementById('saat3').innerText = "Tamamlandı";
                 document.getElementById('saat4').innerText = "Şimdi Teslim Edildi";
             }
 
-            // Eğer sayfaya girildiğinde zaten 30 saniye geçmişse direkt tamamla göster
-            if(gecenSaniye >= 30) {
-                tamamla();
-            } else {
-                // Değilse animasyonu canlı canlı başlat
-                document.getElementById('adim1').classList.add('aktif');
-                document.getElementById('saat1').innerText = "Alındı";
-                setTimeout(zamanGuncelle, 1000);
-            }
+            zamanGuncelle();
         }
     </script>
 </body>

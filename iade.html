@@ -36,15 +36,17 @@
         .kamera-placeholder span { font-size: 3rem; display: block; margin-bottom: 10px; }
 
         .buton-grubu { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-        .btn { padding: 14px 28px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+        .btn { padding: 14px 24px; border: none; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: all 0.3s; }
         .btn-kamera { background-color: var(--ana-renk); color: white; }
         .btn-kamera:hover { background-color: #005fa3; }
         .btn-cek { background-color: var(--basari-yesil); color: white; }
         .btn-cek:hover { background-color: #218838; }
         .btn-tekrar { background-color: #f1f1f1; color: #555; }
         .btn-tekrar:hover { background-color: #e2e2e2; }
-        .btn-iade { background-color: var(--hata-kirmizi); color: white; }
-        .btn-iade:hover { background-color: #c82333; }
+        .btn-sil { background-color: var(--hata-kirmizi); color: white; }
+        .btn-sil:hover { background-color: #c82333; }
+        .btn-iade { background-color: var(--basari-yesil); color: white; width: 100%; margin-top: 10px; }
+        .btn-iade:hover { background-color: #218838; }
 
         .durum-mesaji { margin-top: 20px; padding: 15px; border-radius: 8px; display: none; font-weight: bold; text-align: left; }
         .durum-basari { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
@@ -85,9 +87,11 @@
             <div class="buton-grubu" id="buton-grubu">
                 <button class="btn btn-kamera" id="btn-kamera-ac" onclick="kamerayiAc()">Kamerayı Aç</button>
                 <button class="btn btn-cek" id="btn-fotograf-cek" style="display:none;" onclick="fotografCek()">Fotoğraf Çek</button>
-                <button class="btn btn-tekrar" id="btn-tekrar-cek" style="display:none;" onclick="tekrarCek()">Tekrar Çek</button>
-                <button class="btn btn-iade" id="btn-iade-et" style="display:none;" onclick="iadeyiOnayla()">İadeyi Onayla</button>
+                <button class="btn btn-tekrar" id="btn-kamera-kapat" style="display:none;" onclick="kamerayiKapat()">Kamerayı Kapat</button>
+                <button class="btn btn-sil" id="btn-fotograf-sil" style="display:none;" onclick="fotografiSil()">🗑️ Fotoğrafı Sil</button>
+                <button class="btn btn-tekrar" id="btn-tekrar-cek" style="display:none;" onclick="tekrarCek()">🔄 Tekrar Çek</button>
             </div>
+            <button class="btn btn-iade" id="btn-iade-et" style="display:none;" onclick="iadeyiOnayla()">✅ İadeyi Onayla</button>
 
             <div class="durum-mesaji" id="durum-mesaji"></div>
 
@@ -106,7 +110,7 @@
         let stream = null;
         let cekilenFotograf = null;
 
-        // Kamera açma
+        // --- KAMERA AÇMA ---
         async function kamerayiAc() {
             try {
                 stream = await navigator.mediaDevices.getUserMedia({ 
@@ -119,19 +123,36 @@
                 video.style.display = 'block';
                 
                 document.getElementById('kamera-placeholder').style.display = 'none';
-                document.getElementById('btn-kamera-ac').style.display = 'none';
-                document.getElementById('btn-fotograf-cek').style.display = 'inline-block';
-                document.getElementById('btn-tekrar-cek').style.display = 'none';
-                document.getElementById('btn-iade-et').style.display = 'none';
                 document.getElementById('kamera-onizleme').style.display = 'none';
                 document.getElementById('durum-mesaji').style.display = 'none';
+
+                // Buton durumları
+                document.getElementById('btn-kamera-ac').style.display = 'none';
+                document.getElementById('btn-fotograf-cek').style.display = 'inline-block';
+                document.getElementById('btn-kamera-kapat').style.display = 'inline-block';
+                document.getElementById('btn-fotograf-sil').style.display = 'none';
+                document.getElementById('btn-tekrar-cek').style.display = 'none';
+                document.getElementById('btn-iade-et').style.display = 'none';
                 
             } catch (err) {
-                gosterMesaj('Kamera açılamadı. Lütfen tarayıcı kamera izinlerini kontrol edin veya farklı bir tarayıcı deneyin. (Hata: ' + err.message + ')', 'hata');
+                gosterMesaj('Kamera açılamadı. Lütfen tarayıcı kamera izinlerini kontrol edin. (Hata: ' + err.message + ')', 'hata');
             }
         }
 
-        // Fotoğraf çekme
+        // --- KAMERAYI KAPATMA (Vazgeçme) ---
+        function kamerayiKapat() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            document.getElementById('kamera-video').style.display = 'none';
+            document.getElementById('kamera-placeholder').style.display = 'flex';
+            document.getElementById('btn-kamera-ac').style.display = 'inline-block';
+            document.getElementById('btn-fotograf-cek').style.display = 'none';
+            document.getElementById('btn-kamera-kapat').style.display = 'none';
+        }
+
+        // --- FOTOĞRAF ÇEKME ---
         function fotografCek() {
             const video = document.getElementById('kamera-video');
             const canvas = document.createElement('canvas');
@@ -152,21 +173,37 @@
             const onizleme = document.getElementById('kamera-onizleme');
             onizleme.src = cekilenFotograf;
             onizleme.style.display = 'block';
-            document.getElementById('kamera-placeholder').style.display = 'none';
             
+            // Fotoğraf çekildikten sonraki butonlar
             document.getElementById('btn-fotograf-cek').style.display = 'none';
+            document.getElementById('btn-kamera-kapat').style.display = 'none';
+            document.getElementById('btn-fotograf-sil').style.display = 'inline-block';
             document.getElementById('btn-tekrar-cek').style.display = 'inline-block';
-            document.getElementById('btn-iade-et').style.display = 'inline-block';
+            document.getElementById('btn-iade-et').style.display = 'block';
         }
 
-        // Tekrar çekme
-        function tekrarCek() {
+        // --- FOTOĞRAFI SİLME (Çirkin fotoğraf silme) ---
+        function fotografiSil() {
             cekilenFotograf = null;
             document.getElementById('kamera-onizleme').style.display = 'none';
+            document.getElementById('kamera-onizleme').src = '';
+            
+            // İade onay butonunu gizle
+            document.getElementById('btn-iade-et').style.display = 'none';
+            
+            // Kamerayı tekrar aç
             kamerayiAc();
         }
 
-        // İadeyi onayla (Oto iade numarası oluşturur)
+        // --- TEKRAR ÇEKME ---
+        function tekrarCek() {
+            cekilenFotograf = null;
+            document.getElementById('kamera-onizleme').style.display = 'none';
+            document.getElementById('btn-iade-et').style.display = 'none';
+            kamerayiAc();
+        }
+
+        // --- İADEYİ ONAYLA ---
         function iadeyiOnayla() {
             if (!cekilenFotograf) {
                 gosterMesaj('Lütfen önce bir fotoğraf çekin.', 'hata');
@@ -186,7 +223,9 @@
 
             gosterMesaj(`✅ İadeniz başarıyla oluşturuldu!<br>İade Numaranız: <b>${iadeNo}</b><br>Ürününüzü en kısa sürede kargoya verebilirsiniz.`, 'basari');
 
+            // Butonları ve görünümü sıfırla
             document.getElementById('btn-iade-et').style.display = 'none';
+            document.getElementById('btn-fotograf-sil').style.display = 'none';
             document.getElementById('btn-tekrar-cek').style.display = 'none';
             document.getElementById('btn-kamera-ac').style.display = 'inline-block';
             document.getElementById('btn-kamera-ac').innerText = 'Yeni İade Başlat';

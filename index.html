@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProMini | Nanoteknoloji ve Mikroçip</title>
+    <style>
+        :root {
+            --ana-renk: #0077cc;
+            --arka-plan: #ffffff;
+            --metin-koyu: #222222;
+            --metin-acik: #666666;
+            --sinir-cizgisi: #eeeeee;
+            --basari-yesil: #28a745;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--arka-plan); color: var(--metin-koyu); line-height: 1.6; }
+
+        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 5%; border-bottom: 1px solid var(--sinir-cizgisi); position: sticky; top: 0; background-color: rgba(255, 255, 255, 0.95); z-index: 100; backdrop-filter: blur(5px); }
+        .logo img { height: 70px; object-fit: contain; }
+        nav ul { display: flex; list-style: none; gap: 30px; }
+        nav a { text-decoration: none; color: var(--metin-acik); font-weight: 600; transition: color 0.3s; cursor: pointer; }
+        nav a:hover { color: var(--ana-renk); }
+        .sepet-btn { background-color: transparent; border: 2px solid var(--metin-koyu); padding: 8px 20px; border-radius: 30px; cursor: pointer; font-weight: bold; font-size: 1rem; transition: all 0.3s; display: flex; align-items: center; gap: 8px; }
+        .sepet-btn:hover { background-color: var(--metin-koyu); color: white; }
+
+        .hero { text-align: center; padding: 100px 20px; background-color: #fafafa; border-bottom: 1px solid var(--sinir-cizgisi); }
+        .hero h1 { font-size: 3rem; margin-bottom: 20px; letter-spacing: -1px; }
+        .hero p { color: var(--metin-acik); font-size: 1.2rem; max-width: 600px; margin: 0 auto 30px auto; }
+        .hero-btn { background-color: var(--ana-renk); color: white; padding: 15px 40px; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: background 0.3s; box-shadow: 0 4px 6px rgba(0, 119, 204, 0.2); }
+        .hero-btn:hover { background-color: #005fa3; transform: translateY(-2px); }
+
+        .urunler { padding: 80px 5%; }
+        .bolum-basligi { text-align: center; margin-bottom: 50px; font-size: 2.2rem; }
+        .urun-grid { display: flex; justify-content: center; }
+        .urun-kart { border: 1px solid var(--sinir-cizgisi); border-radius: 12px; padding: 30px; text-align: center; transition: transform 0.3s, box-shadow 0.3s; background: white; max-width: 400px; width: 100%; }
+        .urun-kart:hover { transform: translateY(-5px); box-shadow: 0 12px 24px rgba(0,0,0,0.06); }
+        .urun-kart img { width: 100%; height: 300px; object-fit: contain; margin-bottom: 20px; }
+        .urun-kart h3 { font-size: 1.5rem; margin-bottom: 10px; }
+        .fiyat { font-size: 1.6rem; color: var(--ana-renk); font-weight: 800; margin-bottom: 20px; }
+        .sepete-ekle { width: 100%; padding: 14px; background-color: white; border: 2px solid var(--ana-renk); color: var(--ana-renk); border-radius: 8px; font-weight: bold; font-size: 1.1rem; cursor: pointer; transition: all 0.3s; }
+        .sepete-ekle:hover { background-color: var(--ana-renk); color: white; }
+
+        .modal-arkaplan { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(3px); }
+        .modal-icerik { background-color: white; padding: 35px; border-radius: 15px; width: 90%; max-width: 450px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); position: relative; }
+        .modal-icerik h2 { margin-bottom: 25px; text-align: center; color: var(--metin-koyu); font-size: 1.5rem; }
+
+        .sepet-urunleri { margin-bottom: 20px; border-bottom: 1px solid var(--sinir-cizgisi); padding-bottom: 15px; }
+        .sepet-urun-satir { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 1.05rem; }
+        .toplam-alani { display: flex; justify-content: space-between; font-weight: bold; font-size: 1.3rem; margin-bottom: 25px; color: var(--metin-koyu); }
+        
+        .satin-al-btn { width: 100%; padding: 16px; background-color: var(--basari-yesil); color: white; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; margin-bottom: 15px; transition: background 0.3s; display: block; text-align: center; text-decoration: none; }
+        .satin-al-btn:hover { background-color: #218838; }
+        .kapat-btn { width: 100%; padding: 12px; background-color: #f1f1f1; color: #555; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: background 0.3s; }
+        .kapat-btn:hover { background-color: #e2e2e2; }
+
+        /* Ödeme Aşamaları */
+        #odeme-ekrani { display: none; text-align: center; padding: 10px 0; min-height: 250px; }
+        .loader { border: 5px solid #f3f3f3; border-top: 5px solid var(--ana-renk); border-radius: 50%; width: 60px; height: 60px; animation: spin 1s linear infinite; margin: 0 auto 20px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .basari-tik { display: none; width: 80px; height: 80px; background-color: var(--basari-yesil); border-radius: 50%; margin: 0 auto 20px auto; position: relative; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .basari-tik::after { content: ''; position: absolute; top: 22px; left: 30px; width: 20px; height: 35px; border: solid white; border-width: 0 6px 6px 0; transform: rotate(45deg); animation: checkAnim 0.4s ease-in-out 0.3s forwards; opacity: 0; }
+        @keyframes popIn { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+        @keyframes checkAnim { 0% { opacity: 0; } 100% { opacity: 1; } }
+
+        /* SMS Bildirimi */
+        .sms-bildirim { display: none; background: rgba(240, 240, 240, 0.95); backdrop-filter: blur(10px); padding: 15px; border-radius: 12px; margin-bottom: 20px; text-align: left; box-shadow: 0 4px 12px rgba(0,0,0,0.1); animation: slideDown 0.5s ease-out; align-items: flex-start; gap: 12px; border: 1px solid #ddd; }
+        @keyframes slideDown { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .sms-icon { font-size: 1.5rem; background: #34c759; color: white; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+        .sms-text strong { display: block; font-size: 0.9rem; margin-bottom: 3px; color: #333; }
+        .sms-text p { font-size: 0.85rem; color: #555; margin: 0; }
+        .sms-text span { font-weight: bold; color: var(--ana-renk); font-size: 1.2rem; letter-spacing: 2px; }
+
+        /* OTP Giriş */
+        .otp-input { width: 100%; padding: 15px; font-size: 2rem; text-align: center; letter-spacing: 15px; border: 2px solid #ddd; border-radius: 8px; margin-bottom: 15px; outline: none; font-family: monospace; transition: border-color 0.3s; }
+        .otp-input:focus { border-color: var(--ana-renk); }
+        .otp-input.error { border-color: #dc3545; animation: shake 0.3s; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 50% { transform: translateX(10px); } 75% { transform: translateX(-10px); } }
+        .hata-mesaji { color: #dc3545; display: none; margin-bottom: 15px; font-size: 0.9rem; font-weight: bold; }
+
+        /* Geçmiş Siparişler Listesi */
+        .gecmis-liste { max-height: 350px; overflow-y: auto; text-align: left; }
+        .gecmis-item { border: 1px solid var(--sinir-cizgisi); border-radius: 8px; padding: 15px; margin-bottom: 10px; background: #fafafa; }
+        .gecmis-item h4 { color: var(--ana-renk); font-size: 1.1rem; margin-bottom: 5px; display: flex; justify-content: space-between; }
+        .gecmis-item p { font-size: 0.9rem; color: var(--metin-acik); margin-bottom: 3px; }
+        .gecmis-bos { text-align: center; color: #999; padding: 20px 0; }
+
+        footer { text-align: center; padding: 40px; border-top: 1px solid var(--sinir-cizgisi); color: var(--metin-acik); font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <img src="https://raw.githubusercontent.com/eymenprodq/promini/refs/heads/main/ProMini%20Logo.png" alt="ProMini Logo">
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#">Ana Sayfa</a></li>
+                <li><a href="#urunler">Ürünler</a></li>
+                <li><a href="kargotakip.html">📦 Kargo Takip</a></li>
+                <li><a onclick="gecmisSiparisleriAc()" style="color: var(--ana-renk);">📋 Siparişlerim</a></li>
+            </ul>
+        </nav>
+        <button class="sepet-btn" onclick="sepetiAc()">
+            🛒 Sepet (<span id="sepet-sayaci">0</span>)
+        </button>
+    </header>
+
+    <section class="hero">
+        <h1>Geleceği Cebinize Sığdırın</h1>
+        <p>ProMini, nanoteknoloji ve mikroçip dünyasında devrim yaratıyor. En yeni nesil işlemcimizle tanışın.</p>
+        <button class="hero-btn" onclick="document.getElementById('urunler').scrollIntoView({behavior: 'smooth'})">Ürünü İncele</button>
+    </section>
+
+    <section id="urunler" class="urunler">
+        <h2 class="bolum-basligi">Amiral Gemimiz</h2>
+        <div class="urun-grid">
+            <div class="urun-kart">
+                <img src="https://raw.githubusercontent.com/eymenprodq/promini/refs/heads/main/ProMini%20Neon%201%20buyuk.png" alt="ProMini Neon 1">
+                <h3>ProMini Neon 1</h3>
+                <p style="color: var(--metin-acik); margin-bottom: 15px;">Yeni nesil, yüksek performanslı mikroçip.</p>
+                <div class="fiyat">₺1.499,00</div>
+                <button class="sepete-ekle" onclick="sepeteEkle('ProMini Neon 1', 1499)">Sepete Ekle</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEPET MODALI -->
+    <div id="sepet-modal" class="modal-arkaplan">
+        <div class="modal-icerik">
+            <div id="sepet-ana-gorunum">
+                <h2>🛒 Sepetiniz</h2>
+                <div id="sepet-listesi" class="sepet-urunleri">
+                    <p style="text-align: center; color: #aaa;">Sepetiniz şu an boş.</p>
+                </div>
+                <div class="toplam-alani">
+                    <span>Toplam:</span>
+                    <span id="sepet-toplam">₺0,00</span>
+                </div>
+                <button class="satin-al-btn" onclick="satinAl()">Güvenli Ödeme Yap</button>
+                <button class="kapat-btn" onclick="sepetiKapat()">Alışverişe Devam Et</button>
+            </div>
+
+            <div id="odeme-ekrani">
+                <div id="sms-bildirim" class="sms-bildirim">
+                    <div class="sms-icon">💬</div>
+                    <div class="sms-text">
+                        <strong>ProMini Güvenlik</strong>
+                        <p>Doğrulama kodunuz: <span id="sms-kod">000000</span></p>
+                    </div>
+                </div>
+
+                <div class="loader" id="odeme-loader"></div>
+                <div class="basari-tik" id="odeme-tik"></div>
+                
+                <h2 id="odeme-baslik">Bağlantı Kuruluyor...</h2>
+                <p id="odeme-mesaj" style="color: var(--metin-acik); margin-bottom: 20px;">Güvenli ödeme ağ geçidine bağlanılıyor.</p>
+                
+                <div id="otp-alani" style="display: none;">
+                    <input type="text" id="otp-input" maxlength="6" placeholder="------" class="otp-input" autocomplete="off">
+                    <p id="otp-hata" class="hata-mesaji">Hatalı kod girdiniz, lütfen tekrar deneyin.</p>
+                    <button class="satin-al-btn" onclick="dogrulaKod()">Doğrula ve Siparişi Onayla</button>
+                </div>
+
+                <!-- Onaylandıktan sonra çıkacak buton (Siparişe Devam Et) -->
+                <a href="kargotakip.html" class="satin-al-btn" id="takip-btn" style="display: none;">🚀 Siparişe Devam Et</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- GEÇMİŞ SİPARİŞLER MODALI -->
+    <div id="gecmis-modal" class="modal-arkaplan">
+        <div class="modal-icerik">
+            <h2>📋 Geçmiş Siparişleriniz</h2>
+            <div id="gecmis-liste" class="gecmis-liste">
+                <!-- JS ile doldurulacak -->
+            </div>
+            <button class="kapat-btn" style="margin-top: 20px;" onclick="gecmisSiparisleriKapat()">Kapat</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 ProMini Nanoteknoloji ve Mikroçip. Tüm hakları saklıdır.</p>
+    </footer>
+
+    <script>
+        let sepet = [];
+        let toplamTutar = 0;
+        let olusturulanKod = "";
+        let zamanlayicilar = []; 
+
+        // --- SEPET İŞLEMLERİ ---
+        function sepeteEkle(urunAdi, fiyat) {
+            let varMi = sepet.find(item => item.ad === urunAdi);
+            if (varMi) { varMi.adet += 1; } else { sepet.push({ ad: urunAdi, fiyat: fiyat, adet: 1 }); }
+            toplamTutar += fiyat;
+            sepetiGuncelle();
+        }
+
+        function sepetiGuncelle() {
+            let toplamAdet = sepet.reduce((toplam, urun) => toplam + urun.adet, 0);
+            document.getElementById('sepet-sayaci').innerText = toplamAdet;
+            const sepetListesi = document.getElementById('sepet-listesi');
+            const toplamSpan = document.getElementById('sepet-toplam');
+            
+            sepetListesi.innerHTML = '';
+            if (sepet.length === 0) {
+                sepetListesi.innerHTML = '<p style="text-align: center; color: #aaa;">Sepetiniz şu an boş.</p>';
+            } else {
+                sepet.forEach((urun) => {
+                    sepetListesi.innerHTML += `
+                        <div class="sepet-urun-satir">
+                            <span><b>${urun.adet} Adet</b> ${urun.ad}</span>
+                            <span>₺${(urun.fiyat * urun.adet).toLocaleString('tr-TR')}</span>
+                        </div>
+                    `;
+                });
+            }
+            toplamSpan.innerText = '₺' + toplamTutar.toLocaleString('tr-TR');
+        }
+
+        function sepetiAc() {
+            document.getElementById('sepet-ana-gorunum').style.display = 'block';
+            document.getElementById('odeme-ekrani').style.display = 'none';
+            document.getElementById('sepet-modal').style.display = 'flex';
+        }
+
+        function sepetiKapat() {
+            zamanlayicilar.forEach(timer => {
+                clearTimeout(timer);
+                clearInterval(timer);
+            });
+            zamanlayicilar = [];
+            document.getElementById('sepet-modal').style.display = 'none';
+        }
+
+        // --- ÖDEME SİMÜLASYONU ---
+        function satinAl() {
+            if (sepet.length === 0) return;
+
+            zamanlayicilar.forEach(timer => {
+                clearTimeout(timer);
+                clearInterval(timer);
+            });
+            zamanlayicilar = [];
+
+            document.getElementById('sepet-ana-gorunum').style.display = 'none';
+            document.getElementById('odeme-ekrani').style.display = 'block';
+            
+            document.getElementById('odeme-loader').style.display = 'block';
+            document.getElementById('odeme-tik').style.display = 'none';
+            document.getElementById('takip-btn').style.display = 'none';
+            document.getElementById('otp-alani').style.display = 'none';
+            document.getElementById('sms-bildirim').style.display = 'none';
+            document.getElementById('otp-hata').style.display = 'none';
+            document.getElementById('otp-input').value = '';
+
+            document.getElementById('odeme-baslik').innerText = "Banka ile Bağlantı Kuruluyor...";
+            document.getElementById('odeme-mesaj').innerText = "Güvenli ödeme ağ geçidine bağlanılıyor. Lütfen bekleyin.";
+
+            zamanlayicilar.push(setTimeout(() => {
+                document.getElementById('odeme-baslik').innerText = "Ödeme Alınıyor...";
+                document.getElementById('odeme-mesaj').innerText = "Kart bilgileri doğrulanıyor, işlem onaylanıyor.";
+
+                zamanlayicilar.push(setTimeout(() => {
+                    document.getElementById('odeme-baslik').innerText = "Doğrulama Kodu Gönderiliyor...";
+                    document.getElementById('odeme-mesaj').innerText = "Güvenliğiniz için telefonunuza 6 haneli kod gönderiliyor.";
+                    
+                    olusturulanKod = Math.floor(100000 + Math.random() * 900000).toString();
+                    
+                    zamanlayicilar.push(setTimeout(() => {
+                        document.getElementById('odeme-loader').style.display = 'none';
+                        document.getElementById('odeme-baslik').innerText = "Doğrulama Gerekli";
+                        document.getElementById('odeme-mesaj').innerText = "Lütfen telefonunuza gelen 6 haneli kodu giriniz.";
+                        
+                        document.getElementById('sms-kod').innerText = olusturulanKod;
+                        document.getElementById('sms-bildirim').style.display = 'flex';
+                        document.getElementById('otp-alani').style.display = 'block';
+                        
+                        document.getElementById('otp-input').focus();
+                    }, 1500));
+                }, 2000));
+            }, 1500));
+        }
+
+        // --- KOD DOĞRULAMA ---
+        function dogrulaKod() {
+            let girilenKod = document.getElementById('otp-input').value;
+            let inputKutusu = document.getElementById('otp-input');
+            let hataMesaji = document.getElementById('otp-hata');
+
+            if (girilenKod === olusturulanKod) {
+                // BAŞARILI DURUM - SMS ve OTP alanlarını gizle
+                document.getElementById('otp-alani').style.display = 'none';
+                document.getElementById('sms-bildirim').style.display = 'none';
+                
+                // Başarı tikini göster
+                document.getElementById('odeme-tik').style.display = 'block';
+                document.getElementById('odeme-baslik').innerText = "Siparişiniz Onaylandı!";
+                
+                let siparisNo = "PMN-" + Math.floor(1000 + Math.random() * 9000);
+                let simdikiZaman = Date.now();
+
+                localStorage.setItem('prominiSiparisNo', siparisNo);
+                localStorage.setItem('prominiSiparisZamani', simdikiZaman);
+
+                let gecmis = JSON.parse(localStorage.getItem('prominiGecmisSiparisler')) || [];
+                let siparisDetay = sepet.map(u => `${u.adet}x ${u.ad}`).join(', ');
+                
+                gecmis.push({
+                    no: siparisNo,
+                    tarih: new Date().toLocaleString('tr-TR'),
+                    tutar: toplamTutar,
+                    detay: siparisDetay
+                });
+                localStorage.setItem('prominiGecmisSiparisler', JSON.stringify(gecmis));
+
+                // Mesajı güncelle (kodu giriniz yazısı silinir)
+                document.getElementById('odeme-mesaj').innerHTML = `Bizi tercih ettiğiniz için teşekkürler.<br>Sipariş Numaranız: <b>${siparisNo}</b>`;
+                
+                // Siparişe devam et butonunu göster
+                document.getElementById('takip-btn').style.display = 'block';
+
+                sepet = [];
+                toplamTutar = 0;
+                sepetiGuncelle();
+
+            } else {
+                // HATALI DURUM
+                inputKutusu.classList.add('error');
+                hataMesaji.style.display = 'block';
+                setTimeout(() => { inputKutusu.classList.remove('error'); }, 300);
+            }
+        }
+
+        // --- GEÇMİŞ SİPARİŞLER ---
+        function gecmisSiparisleriAc() {
+            let gecmis = JSON.parse(localStorage.getItem('prominiGecmisSiparisler')) || [];
+            let liste = document.getElementById('gecmis-liste');
+            
+            liste.innerHTML = '';
+            if (gecmis.length === 0) {
+                liste.innerHTML = '<p class="gecmis-bos">Henüz geçmiş bir siparişiniz bulunmuyor.</p>';
+            } else {
+                gecmis.reverse().forEach(siparis => {
+                    liste.innerHTML += `
+                        <div class="gecmis-item">
+                            <h4><span>${siparis.no}</span> <span>₺${siparis.tutar.toLocaleString('tr-TR')}</span></h4>
+                            <p><strong>Tarih:</strong> ${siparis.tarih}</p>
+                            <p><strong>Ürün:</strong> ${siparis.detay}</p>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('gecmis-modal').style.display = 'flex';
+        }
+
+        function gecmisSiparisleriKapat() {
+            document.getElementById('gecmis-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

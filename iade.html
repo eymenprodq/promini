@@ -52,9 +52,29 @@
         .durum-basari { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
         .durum-hata { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
 
+        /* Geçmiş İadeler */
         .iade-liste { margin-top: 30px; text-align: left; }
-        .iade-item { border: 1px solid var(--sinir-cizgisi); border-radius: 8px; padding: 15px; margin-bottom: 10px; background: #fafafa; }
-        .iade-item h4 { color: var(--ana-renk); font-size: 1rem; margin-bottom: 5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; }
+        .iade-item { border: 1px solid var(--sinir-cizgisi); border-radius: 8px; padding: 15px; margin-bottom: 10px; background: #fafafa; position: relative; }
+        .iade-item h4 { color: var(--ana-renk); font-size: 1rem; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        
+        /* Eski iade silme butonu */
+        .iade-sil-btn {
+            background-color: transparent;
+            color: var(--hata-kirmizi);
+            border: 1px solid var(--hata-kirmizi);
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .iade-sil-btn:hover {
+            background-color: var(--hata-kirmizi);
+            color: white;
+        }
+
         .iade-item p { font-size: 0.85rem; color: var(--metin-acik); margin: 0; }
         .iade-item img { max-width: 100px; border-radius: 5px; margin-top: 8px; display: block; }
 
@@ -126,7 +146,6 @@
                 document.getElementById('kamera-onizleme').style.display = 'none';
                 document.getElementById('durum-mesaji').style.display = 'none';
 
-                // Buton durumları
                 document.getElementById('btn-kamera-ac').style.display = 'none';
                 document.getElementById('btn-fotograf-cek').style.display = 'inline-block';
                 document.getElementById('btn-kamera-kapat').style.display = 'inline-block';
@@ -139,7 +158,7 @@
             }
         }
 
-        // --- KAMERAYI KAPATMA (Vazgeçme) ---
+        // --- KAMERAYI KAPATMA ---
         function kamerayiKapat() {
             if (stream) {
                 stream.getTracks().forEach(track => track.stop());
@@ -174,7 +193,6 @@
             onizleme.src = cekilenFotograf;
             onizleme.style.display = 'block';
             
-            // Fotoğraf çekildikten sonraki butonlar
             document.getElementById('btn-fotograf-cek').style.display = 'none';
             document.getElementById('btn-kamera-kapat').style.display = 'none';
             document.getElementById('btn-fotograf-sil').style.display = 'inline-block';
@@ -182,20 +200,15 @@
             document.getElementById('btn-iade-et').style.display = 'block';
         }
 
-        // --- FOTOĞRAFI SİLME (Çirkin fotoğraf silme) ---
+        // --- FOTOĞRAFI SİLME ---
         function fotografiSil() {
             cekilenFotograf = null;
             document.getElementById('kamera-onizleme').style.display = 'none';
             document.getElementById('kamera-onizleme').src = '';
-            
-            // İade onay butonunu gizle
             document.getElementById('btn-iade-et').style.display = 'none';
-            
-            // Kamerayı tekrar aç
             kamerayiAc();
         }
 
-        // --- TEKRAR ÇEKME ---
         function tekrarCek() {
             cekilenFotograf = null;
             document.getElementById('kamera-onizleme').style.display = 'none';
@@ -223,7 +236,6 @@
 
             gosterMesaj(`✅ İadeniz başarıyla oluşturuldu!<br>İade Numaranız: <b>${iadeNo}</b><br>Ürününüzü en kısa sürede kargoya verebilirsiniz.`, 'basari');
 
-            // Butonları ve görünümü sıfırla
             document.getElementById('btn-iade-et').style.display = 'none';
             document.getElementById('btn-fotograf-sil').style.display = 'none';
             document.getElementById('btn-tekrar-cek').style.display = 'none';
@@ -243,6 +255,7 @@
             el.style.display = 'block';
         }
 
+        // --- GEÇMİŞ İADELERİ LİSTELE ---
         function iadeleriListele() {
             let iadeler = JSON.parse(localStorage.getItem('prominiIadeler')) || [];
             const listeDiv = document.getElementById('iade-liste');
@@ -259,12 +272,27 @@
             iadeler.slice().reverse().forEach(iade => {
                 icerik.innerHTML += `
                     <div class="iade-item">
-                        <h4><span>${iade.no}</span> <span>${iade.tarih}</span></h4>
+                        <h4>
+                            <span>${iade.no}</span> 
+                            <button class="iade-sil-btn" onclick="iadeSil('${iade.no}')">🗑️ Sil</button>
+                        </h4>
+                        <p><strong>Tarih:</strong> ${iade.tarih}</p>
                         <p>İade talebiniz alındı. Kargo takibi için iade numaranızı kullanabilirsiniz.</p>
                         <img src="${iade.fotograf}" alt="İade Fotoğrafı">
                     </div>
                 `;
             });
+        }
+
+        // --- ESKİ İADEYİ SİL ---
+        function iadeSil(iadeNo) {
+            if (confirm(iadeNo + " numaralı iade kaydını silmek istediğinize emin misiniz?")) {
+                let iadeler = JSON.parse(localStorage.getItem('prominiIadeler')) || [];
+                // Silinecek iade hariç diğerlerini tut
+                iadeler = iadeler.filter(iade => iade.no !== iadeNo);
+                localStorage.setItem('prominiIadeler', JSON.stringify(iadeler));
+                iadeleriListele();
+            }
         }
 
         window.addEventListener('DOMContentLoaded', iadeleriListele);

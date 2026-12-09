@@ -124,24 +124,34 @@
     </footer>
 
     <script>
-        // --- URL'DEN PARAMETRE OKUMA (?id=rasgele) ---
+        // --- URL'DEN HER TÜRLÜ PARAMETREYİ OKU (?id=rasgele veya ?=rasgele veya ?rasgele) ---
         const urlParams = new URLSearchParams(window.location.search);
-        const urlId = urlParams.get('id');
+        let urlId = urlParams.get('id') || urlParams.get('takip');
+
+        // Eğer ?id= yoksa ama URL'de ?=rasgele gibi bir şey varsa onu al
+        if (!urlId && window.location.search.length > 1) {
+            // ? kısmını at, = varsa böl, son parçayı al
+            let raw = window.location.search.substring(1);
+            if (raw.includes('=')) {
+                let parts = raw.split('=');
+                urlId = parts[parts.length - 1];
+            } else {
+                urlId = raw;
+            }
+        }
 
         let siparisNo = localStorage.getItem('prominiSiparisNo');
         let siparisZamani = localStorage.getItem('prominiSiparisZamani');
 
-        // Eğer URL'de ?id=... varsa onu kullan, yoksa hafızadakini kullan
+        // Eğer URL'de bir şey varsa onu kullan
         if (urlId) {
             siparisNo = urlId;
-            // Eğer URL'den gelindiyse ve hafızada zaman yoksa şu anki zamanı başlangıç kabul et
             if (!siparisZamani) {
                 siparisZamani = Date.now();
             }
         }
 
         if (!siparisZamani || !siparisNo) {
-            // Ne URL'de id var ne de hafızada sipariş var -> Boş ekran
             document.getElementById('kargo-icerik').style.display = 'none';
             document.getElementById('kargo-yok').style.display = 'block';
         } else {
@@ -155,23 +165,19 @@
                     return;
                 }
 
-                // 1. Adım
                 document.getElementById('adim1').classList.add('aktif');
                 document.getElementById('saat1').innerText = "Alındı";
 
-                // 2. Adım
                 if (gecen >= 5) {
                     document.getElementById('adim2').classList.add('aktif');
                     document.getElementById('saat2').innerText = "Kargoda";
                 }
 
-                // 3. Adım
                 if (gecen >= 15) {
                     document.getElementById('adim3').classList.add('aktif');
                     document.getElementById('saat3').innerText = "Dağıtımda";
                 }
 
-                // 4. Adım
                 if (gecen >= 25) {
                     document.getElementById('adim4').classList.add('aktif');
                     document.getElementById('saat4').innerText = "Teslim Ediliyor";

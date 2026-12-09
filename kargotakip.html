@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProMini | Kargo Takip</title>
+    <style>
+        :root {
+            --ana-renk: #0077cc;
+            --arka-plan: #fafafa;
+            --metin-koyu: #222222;
+            --metin-acik: #666666;
+            --sinir-cizgisi: #eeeeee;
+            --basari-yesil: #28a745;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--arka-plan); color: var(--metin-koyu); line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; }
+
+        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 5%; border-bottom: 1px solid var(--sinir-cizgisi); background-color: white; }
+        .logo img { height: 70px; object-fit: contain; }
+        .geri-btn { text-decoration: none; color: var(--metin-acik); font-weight: 600; border: 2px solid var(--sinir-cizgisi); padding: 8px 20px; border-radius: 30px; transition: 0.3s; }
+        .geri-btn:hover { background-color: #f1f1f1; color: var(--metin-koyu); }
+
+        .container { flex: 1; display: flex; justify-content: center; align-items: center; padding: 40px 20px; }
+        .kargo-kart { background: white; border: 1px solid var(--sinir-cizgisi); border-radius: 15px; padding: 40px; width: 100%; max-width: 500px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        
+        .kargo-header { text-align: center; margin-bottom: 30px; border-bottom: 1px solid var(--sinir-cizgisi); padding-bottom: 20px; }
+        .kargo-header h1 { font-size: 1.8rem; margin-bottom: 10px; color: var(--metin-koyu); }
+        .kargo-header p { color: var(--metin-acik); }
+        .kargo-header span { color: var(--ana-renk); font-weight: bold; }
+
+        /* Kargo Timeline Tasarımı */
+        .timeline { position: relative; padding-left: 30px; margin-top: 20px; }
+        .adim { position: relative; padding-bottom: 30px; opacity: 0.4; transition: opacity 0.5s; }
+        .adim.aktif { opacity: 1; }
+        
+        .adim::before {
+            content: '';
+            position: absolute;
+            left: -30px; top: 5px; width: 18px; height: 18px;
+            border-radius: 50%; background-color: #ddd;
+            border: 3px solid white; box-shadow: 0 0 0 2px #ddd;
+            transition: all 0.5s;
+        }
+        
+        .adim.aktif::before {
+            background-color: var(--basari-yesil);
+            box-shadow: 0 0 0 2px var(--basari-yesil);
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(40, 167, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0); }
+        }
+        
+        .adim::after {
+            content: ''; position: absolute; left: -22px; top: 23px; width: 2px; height: 100%; background-color: #ddd; transition: background 0.5s;
+        }
+        
+        .adim.aktif::after { background-color: var(--basari-yesil); }
+        .adim:last-child::after { display: none; }
+        
+        .adim h4 { font-size: 1.1rem; margin-bottom: 5px; color: var(--metin-koyu); }
+        .adim p { font-size: 0.9rem; color: var(--metin-acik); }
+        .adim .saat { font-size: 0.8rem; color: #999; margin-top: 5px; display: block; font-weight: bold; }
+
+        /* Sipariş Bulunamadı Ekranı */
+        .kargo-bos { text-align: center; padding: 20px; display: none; }
+        .kargo-bos a { display: inline-block; margin-top: 15px; color: var(--ana-renk); text-decoration: none; font-weight: bold; }
+        .kargo-bos a:hover { text-decoration: underline; }
+
+        footer { text-align: center; padding: 20px; color: var(--metin-acik); font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <img src="https://raw.githubusercontent.com/eymenprodq/promini/refs/heads/main/ProMini%20Logo.png" alt="ProMini Logo">
+        </div>
+        <a href="index.html" class="geri-btn">← Ana Sayfaya Dön</a>
+    </header>
+
+    <div class="container">
+        <!-- Kargo Takip İçeriği -->
+        <div class="kargo-kart" id="kargo-icerik">
+            <div class="kargo-header">
+                <h1>📦 Kargo Takibi</h1>
+                <p>Sipariş No: <span id="gosterilecek-siparis-no">Yükleniyor...</span></p>
+            </div>
+
+            <!-- 30 Saniyede Tamamlanacak Adımlar -->
+            <div class="timeline">
+                <div class="adim" id="adim1">
+                    <h4>Sipariş Onaylandı</h4>
+                    <p>Ödemeniz başarıyla alındı, ürününüz hazırlanıyor.</p>
+                    <span class="saat" id="saat1"></span>
+                </div>
+                <div class="adim" id="adim2">
+                    <h4>Kargoya Verildi</h4>
+                    <p>ProMini lojistik merkezinden yola çıktı.</p>
+                    <span class="saat" id="saat2"></span>
+                </div>
+                <div class="adim" id="adim3">
+                    <h4>Dağıtımda</h4>
+                    <p>Kurye ürününüzü adresinize getiriyor.</p>
+                    <span class="saat" id="saat3"></span>
+                </div>
+                <div class="adim" id="adim4">
+                    <h4>Teslim Edildi</h4>
+                    <p>Ürününüz başarıyla size ulaştırıldı. İyi günlerde kullanın!</p>
+                    <span class="saat" id="saat4"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sipariş Bulunamazsa Gösterilecek Ekran -->
+        <div class="kargo-kart kargo-bos" id="kargo-yok">
+            <h2 style="color: #dc3545; margin-bottom: 10px;">Sipariş Bulunamadı</h2>
+            <p style="color: var(--metin-acik);">Sistemde kayıtlı bir siparişiniz yok. Lütfen önce bir sipariş oluşturun.</p>
+            <a href="index.html">Sipariş Oluşturmak İçin Tıkla</a>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2024 ProMini Nanoteknoloji. Tüm hakları saklıdır.
+    </footer>
+
+    <script>
+        // Hafızadan sipariş bilgilerini çek
+        const siparisZamani = localStorage.getItem('prominiSiparisZamani');
+        const siparisNo = localStorage.getItem('prominiSiparisNo');
+
+        if (!siparisZamani || !siparisNo) {
+            // Eğer hafızada sipariş yoksa boş ekranı göster
+            document.getElementById('kargo-icerik').style.display = 'none';
+            document.getElementById('kargo-yok').style.display = 'block';
+        } else {
+            document.getElementById('gosterilecek-siparis-no').innerText = siparisNo;
+            
+            // Zamanı hesapla
+            const simdikiZaman = Date.now();
+            const gecenSaniye = Math.floor((simdikiZaman - parseInt(siparisZamani)) / 1000);
+
+            // 30 Saniyelik Kargo Zaman Çizelgesi
+            // 0-5 sn: Sipariş Onaylandı
+            // 5-15 sn: Kargoda
+            // 15-25 sn: Dağıtımda
+            // 25-30 sn: Teslim Edildi
+
+            function zamanGuncelle() {
+                let suAn = Date.now();
+                let gecen = Math.floor((suAn - parseInt(siparisZamani)) / 1000);
+
+                // Eğer 30 saniye geçtiyse hepsini doldur ve durdur
+                if (gecen >= 30) {
+                    tamamla();
+                    return;
+                }
+
+                // 1. Adım: Her zaman aktif (0. saniyeden itibaren)
+                document.getElementById('adim1').classList.add('aktif');
+                document.getElementById('saat1').innerText = "Alındı";
+
+                // 2. Adım: 5. saniyeden sonra
+                if (gecen >= 5) {
+                    document.getElementById('adim2').classList.add('aktif');
+                    document.getElementById('saat2').innerText = "Kargoda";
+                }
+
+                // 3. Adım: 15. saniyeden sonra
+                if (gecen >= 15) {
+                    document.getElementById('adim3').classList.add('aktif');
+                    document.getElementById('saat3').innerText = "Dağıtımda";
+                }
+
+                // 4. Adım: 25. saniyeden sonra
+                if (gecen >= 25) {
+                    document.getElementById('adim4').classList.add('aktif');
+                    document.getElementById('saat4').innerText = "Teslim Ediliyor";
+                }
+
+                // Canlı canlı animasyon devam etsin
+                setTimeout(zamanGuncelle, 1000);
+            }
+
+            function tamamla() {
+                document.getElementById('adim1').classList.add('aktif');
+                document.getElementById('adim2').classList.add('aktif');
+                document.getElementById('adim3').classList.add('aktif');
+                document.getElementById('adim4').classList.add('aktif');
+                
+                // Süreç bittiğinde saatleri doldur
+                document.getElementById('saat1').innerText = "Tamamlandı";
+                document.getElementById('saat2').innerText = "Tamamlandı";
+                document.getElementById('saat3').innerText = "Tamamlandı";
+                document.getElementById('saat4').innerText = "Şimdi Teslim Edildi";
+            }
+
+            // Eğer sayfaya girildiğinde zaten 30 saniye geçmişse direkt tamamla göster
+            if(gecenSaniye >= 30) {
+                tamamla();
+            } else {
+                // Değilse animasyonu canlı canlı başlat
+                document.getElementById('adim1').classList.add('aktif');
+                document.getElementById('saat1').innerText = "Alındı";
+                setTimeout(zamanGuncelle, 1000);
+            }
+        }
+    </script>
+</body>
+</html>

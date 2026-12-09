@@ -98,9 +98,9 @@
         </div>
         <nav>
             <ul>
-                <li><a href="#">Ana Sayfa</a></li>
+                <li><a href="/">Ana Sayfa</a></li>
                 <li><a href="#urunler">Ürünler</a></li>
-                <li><a href="kargotakip.html">📦 Kargo Takip</a></li>
+                <li><a href="/kargotakip">📦 Kargo Takip</a></li>
                 <li><a onclick="gecmisSiparisleriAc()" style="color: var(--ana-renk);">📋 Siparişlerim</a></li>
             </ul>
         </nav>
@@ -166,7 +166,8 @@
                 </div>
 
                 <!-- Onaylandıktan sonra çıkacak buton (Siparişe Devam Et) -->
-                <a href="kargotakip.html" class="satin-al-btn" id="takip-btn" style="display: none;">🚀 Siparişe Devam Et</a>
+                <!-- href kısmı JS ile değiştirilecek, şimdilik boş -->
+                <a href="#" class="satin-al-btn" id="takip-btn" style="display: none;">🚀 Siparişe Devam Et</a>
             </div>
         </div>
     </div>
@@ -320,6 +321,10 @@
 
                 // Mesajı güncelle (kodu giriniz yazısı silinir)
                 document.getElementById('odeme-mesaj').innerHTML = `Bizi tercih ettiğiniz için teşekkürler.<br>Sipariş Numaranız: <b>${siparisNo}</b>`;
+                
+                // --- KRİTİK DÜZELTME BURADA ---
+                // Siparişe devam et butonunun linkini sipariş numarası ile güncelle
+                document.getElementById('takip-btn').href = "/kargotakip?id=" + siparisNo;
                 
                 // Siparişe devam et butonunu göster
                 document.getElementById('takip-btn').style.display = 'block';
